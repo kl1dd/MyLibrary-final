@@ -4,7 +4,7 @@ import type { Book } from "../../../shared/types";
 
 
 const seedPath = resolve("src/data/books.json");
-const filePath = resolve(process.env.BOOKS_FILE || "src/data/books.json");
+const filePath = resolve(process.env.BOOKS_FILE || (process.env.NODE_ENV === "production" ? "/data/books.json" : "src/data/books.json"));
 if (!existsSync(filePath) && filePath !== seedPath) {
   mkdirSync(dirname(filePath), { recursive: true });
   copyFileSync(seedPath, filePath);
