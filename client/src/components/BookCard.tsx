@@ -14,6 +14,16 @@ export function BookCard({ book, onDeleteBook, onEditBook }: BookCardProps) {
     finished: "Прочитано",
   };
 
+  function handleDelete() {
+    const confirmed = window.confirm(
+      `Вы действительно хотите удалить книгу «${book.title}»?`
+    );
+
+    if (confirmed) {
+      onDeleteBook(book.id);
+    }
+  }
+
   return (
     <article className="card h-100">
       <div className="card-body">
@@ -39,18 +49,23 @@ export function BookCard({ book, onDeleteBook, onEditBook }: BookCardProps) {
             {book.note}
           </p>
         )}
-        <button
-          type="button"
-          className="btn btn-outline-danger btn-sm mt-3"
-          onClick={() => onDeleteBook(book.id)}
-        > Удалить книгу
-        </button>
-        <button
-          type="button"
-          className="btn btn-outline-primary btn-sm mt-3 me-2"
-          onClick={() => onEditBook(book)}
-        > Редактировать
-        </button>
+
+
+        <div className="d-flex flex-wrap gap-2 mt-3">
+          <button
+            type="button"
+            className="btn btn-outline-danger btn-sm mt-3"
+            onClick={handleDelete}
+          > Удалить книгу
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-outline-primary btn-sm mt-3 me-2"
+            onClick={() => onEditBook(book)}
+          > Редактировать
+          </button>
+        </div>
       </div>
     </article>
   );
