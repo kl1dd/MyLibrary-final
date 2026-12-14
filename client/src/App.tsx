@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { getBooks, createBook, updateBook as updateBookApi, deleteBook as deleteBookApi } from "./api/books";
 import { Routes, Route, Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
 import { BookPage } from "./pages/BookPage";
+import { BookFormPage } from "./pages/BookFormPage";
 
 export function App() {
   const location = useLocation();
@@ -226,9 +227,7 @@ export function App() {
         <DashboardPage
           books={visibleBooks}
           allBooks={bookList}
-          onAddBook={addBook}
           onDeleteBook={deleteBook}
-          onUpdateBook={updateBook}
           loading={loading}
           error={error}
         />
@@ -246,6 +245,10 @@ export function App() {
         <Route path="rated" element={dashboard} />
 
         <Route path="books/:id" element={<BookPage />} />
+
+        <Route path="/books/new" element={<BookFormPage onAddBook={addBook} onUpdateBook={updateBook}/>} />
+
+        <Route path="/books/:id/edit" element={<BookFormPage onAddBook={addBook} onUpdateBook={updateBook}/>} />
 
         <Route
           path="*"

@@ -6,10 +6,9 @@ type BookFormProps = {
   initialBook: Book | null;
   onAddBook: (data: CreateBookData) => Promise<void>;
   onUpdateBook: (id: string, data: UpdateBookData) => Promise<void>;
-  onSaved: () => void
 };
 
-export function BookForm({ initialBook, onAddBook, onUpdateBook, onSaved }: BookFormProps) {
+export function BookForm({ initialBook, onAddBook, onUpdateBook }: BookFormProps) {
   const [title, setTitle] = useState(initialBook?.title ?? "");
   const [author, setAuthor] = useState(initialBook?.author ?? "");
   const [genre, setGenre] = useState(initialBook?.genre ?? "");
@@ -57,8 +56,6 @@ export function BookForm({ initialBook, onAddBook, onUpdateBook, onSaved }: Book
 
         await onAddBook(book);
       }
-
-      onSaved();
     } catch {
       // ошибка обрабатывается в App.tsx, а вот форму мы оставляем открытой
     } finally {

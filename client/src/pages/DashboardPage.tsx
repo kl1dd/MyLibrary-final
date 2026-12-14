@@ -1,20 +1,16 @@
 import type { Book, CreateBookData, UpdateBookData } from "../../../shared/types";
-import { useState } from "react";
-import { BookForm } from "../components/BookForm";
 import { BookCard } from "../components/BookCard";
-import { useLocation, useSearchParams } from "react-router";
+import { useLocation, useSearchParams, useNavigate } from "react-router";
 
 type DashboardPageProps = {
   books: Book[];
   allBooks: Book[];
-  onAddBook: (data: CreateBookData) => Promise<void>;
   onDeleteBook: (id: string) => Promise<void>;
-  onUpdateBook: (id: string, data: UpdateBookData) => Promise<void>;
   loading: boolean;
   error: string | null;
 };
 
-export function DashboardPage({ books, allBooks, onAddBook, onDeleteBook, onUpdateBook, loading, error }: DashboardPageProps) {
+export function DashboardPage({ books, allBooks, onDeleteBook, loading, error }: DashboardPageProps) {
   const finishedCount = allBooks.filter(
     (book) => book.status === "finished"
   ).length;
@@ -27,20 +23,13 @@ export function DashboardPage({ books, allBooks, onAddBook, onDeleteBook, onUpda
     (book) => book.status === "planned"
   ).length;
 
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingBook, setEditingBook] = useState<Book | null>(null);
 
   function handleEditBook(book: Book) {
-    setEditingBook(book);
-    setIsFormOpen(true);
-  }
-
-  function closeForm() {
-    setIsFormOpen(false);
-    setEditingBook(null);
+    navigate(`/books/${book.id}/edit`);
   }
 
 
+  const navigate = useNavigate();
   const location = useLocation();
   const isRatedPage = location.pathname === "/rated";
 
@@ -72,24 +61,10 @@ export function DashboardPage({ books, allBooks, onAddBook, onDeleteBook, onUpda
         </div>
         <button
           className="btn btn-primary"
-          onClick={() => {
-            if (isFormOpen) {
-              closeForm();
-            } else {
-              setEditingBook(null);
-              setIsFormOpen(true);
-            }
-          }}
-        > {isFormOpen ? (editingBook ? "Отменить редактирование" : "Отменить добавление")
-                      : "Добавить книгу"}
+          onClick={() => navigate("/books/new")}
+        > {"Добавить книгу"}
         </button>
       </div>
-      {isFormOpen && (<BookForm key={editingBook?.id ?? "new"} 
-                                initialBook={editingBook} 
-                                onAddBook={onAddBook} 
-                                onUpdateBook={onUpdateBook}
-                                onSaved={closeForm}/>)
-      }
 
       <div className="row g-3">
         <div className="col-12 col-md-6">
