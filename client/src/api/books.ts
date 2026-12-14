@@ -1,6 +1,6 @@
 import type { Book, CreateBookData, UpdateBookData } from "../../../shared/types";
 
-const API_URL = "/api/books";
+const API_URL = import.meta.env.VITE_API_URL || "/api/books";
 
 
 async function handleApiError(response: Response, defaultMessage: string): Promise<never> {

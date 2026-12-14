@@ -1,11 +1,18 @@
 import express from "express";
+import cors from "cors";
 import type { Request, Response, NextFunction } from "express";
 
 import booksRoutes from "./routes/booksRoutes";
 
-const app = express();
-const PORT = 3000;
 
+
+const app = express();
+const PORT = Number(process.env.PORT || 3000);
+
+const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:5173";
+
+
+app.use(cors({ origin: CLIENT_ORIGIN }));
 app.use(express.json());
 app.use("/api/books", booksRoutes);
 

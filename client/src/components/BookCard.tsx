@@ -65,21 +65,21 @@ export function BookCard({ book, onDeleteBook, onEditBook }: BookCardProps) {
         )}
 
 
-        <div className="d-flex flex-wrap gap-2 mt-3">
+        <div className="d-flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="btn btn-outline-primary btn-sm"
+            onClick={() => onEditBook(book)}
+            disabled={deleting}
+          > Редактировать
+          </button>
+          
           <button
             type="button"
             className="btn btn-outline-danger btn-sm"
             onClick={handleDelete}
             disabled={deleting}
           > {deleting ? "Удаление..." : "Удалить книгу"}
-          </button>
-
-          <button
-            type="button"
-            className="btn btn-outline-primary btn-sm mt-3 me-2"
-            onClick={() => onEditBook(book)}
-            disabled={deleting}
-          > Редактировать
           </button>
         </div>
       </div>
