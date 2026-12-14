@@ -1,0 +1,13 @@
+meta:
+  environment: node
+  toolchain:
+    name: npm
+    version: "24.22.1"
+
+build:
+  additionalCommands: npm run build
+
+run:
+  command: npm run start
+  persistenceMount: /data
+  containerPort: 3000

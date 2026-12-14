@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import type { Request, Response, NextFunction } from "express";
 
+import { resolve } from "node:path";
 import booksRoutes from "./routes/booksRoutes";
 
 
@@ -23,6 +24,19 @@ app.get("/api/health", (req, res) => {
 app.use("/api", (req, res) => {
   res.status(404).json({ message: "API route not found" });
 });
+
+
+if (process.env.NODE_ENV === "production") {
+  const clientPath = resolve("../client/dist");
+
+  app.use(express.static(clientPath));
+
+  app.get("/{*splat}", (req, res) => {
+    res.sendFile(resolve(clientPath, "index.html"));
+  });
+}
+
+
 
 app.use(
   (error: unknown, req: Request, res: Response, next: NextFunction) => {
