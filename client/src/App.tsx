@@ -1,11 +1,21 @@
 import { AppLayout } from "./components/AppLayout";
-import { DashboardPage } from "./pages/DashboardPage";
 import type { Book, CreateBookData, UpdateBookData } from "../../shared/types";
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { getBooks, createBook, updateBook as updateBookApi, deleteBook as deleteBookApi } from "./api/books";
 import { Routes, Route, Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
-import { BookPage } from "./pages/BookPage";
-import { BookFormPage } from "./pages/BookFormPage";
+
+
+const DashboardPage = lazy(() =>
+  import("./pages/DashboardPage").then((module) => ({ default: module.DashboardPage }))
+);
+
+const BookPage = lazy(() =>
+  import("./pages/BookPage").then((module) => ({ default: module.BookPage }))
+);
+
+const BookFormPage = lazy(() =>
+  import("./pages/BookFormPage").then((module) => ({ default: module.BookFormPage }))
+);
 
 export function App() {
   const location = useLocation();
@@ -265,27 +275,29 @@ export function App() {
           {actionSuccess}
         </div>
       )}
-    
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route index element={<Navigate to="/books" replace />} />
 
-          <Route path="books" element={dashboard} />
+      <Suspense fallback={<p>Загрузка страницы...</p>}>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route index element={<Navigate to="/books" replace />} />
 
-          <Route path="rated" element={dashboard} />
+            <Route path="books" element={dashboard} />
 
-          <Route path="books/:id" element={<BookPage />} />
+            <Route path="rated" element={dashboard} />
 
-          <Route path="/books/new" element={<BookFormPage onAddBook={addBook} onUpdateBook={updateBook} actionError={actionError}/>} />
+            <Route path="books/:id" element={<BookPage />} />
 
-          <Route path="/books/:id/edit" element={<BookFormPage onAddBook={addBook} onUpdateBook={updateBook} actionError={actionError}/>} />
+            <Route path="/books/new" element={<BookFormPage onAddBook={addBook} onUpdateBook={updateBook} actionError={actionError}/>} />
 
-          <Route
-            path="*"
-            element={<h1>Страница не найдена</h1>}
-          />
-        </Route>
-      </Routes>
+            <Route path="/books/:id/edit" element={<BookFormPage onAddBook={addBook} onUpdateBook={updateBook} actionError={actionError}/>} />
+
+            <Route
+              path="*"
+              element={<h1>Страница не найдена</h1>}
+            />
+          </Route>
+        </Routes>
+      </Suspense>
     </>
   );
 }
