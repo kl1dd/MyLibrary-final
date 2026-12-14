@@ -49,13 +49,26 @@ export function App() {
   const [bookList, setBookList] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  
   const [actionError, setActionError] = useState<string | null>(null);
+  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+
   const [allBooksLoading, setAllBooksLoading] = useState(true);
   const [allBooksError, setAllBooksError] = useState<string | null>(null);
 
   useEffect(() => {
     setActionError(null);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!actionSuccess) {
+      return;
+    }
+
+    const timer = setTimeout(() => { setActionSuccess(null); }, 3000);
+
+    return () => { clearTimeout(timer); };
+  }, [actionSuccess]);
 
   useEffect(() => {  
     const controller = new AbortController();
@@ -94,10 +107,12 @@ export function App() {
 
   async function addBook(data: CreateBookData) {
     setActionError(null);
+    setActionSuccess(null);
 
     try {
       const newBook = await createBook(data);
       setBookList((prev) => [...prev, newBook]);
+      setActionSuccess("Книга успешно добавлена");
 
       navigate(`/books/${newBook.id}`);
     } catch (error) {
@@ -108,6 +123,7 @@ export function App() {
 
   async function deleteBook(id: string) {
     setActionError(null);
+    setActionSuccess(null);
 
     try {
       await deleteBookApi(id);
@@ -115,6 +131,7 @@ export function App() {
       setBookList((prev) =>
         prev.filter((book) => book.id !== id)
       );
+      setActionSuccess("Книга успешно удалена");
 
       navigate("/books");
     } catch (error) {
@@ -124,6 +141,7 @@ export function App() {
 
   async function updateBook(id: string, data: UpdateBookData) {
     setActionError(null);
+    setActionSuccess(null);
 
     try {
       const updatedBook = await updateBookApi(id, data);
@@ -137,6 +155,7 @@ export function App() {
           return book;
         })
       );
+      setActionSuccess("Книга успешно обновлена");
 
       navigate(`/books/${id}`);
     } catch (error) {
@@ -240,25 +259,33 @@ export function App() {
   );
 
   return (
-    <Routes>
-      <Route element={<AppLayout />}>
-        <Route index element={<Navigate to="/books" replace />} />
+    <>
+      {actionSuccess && (
+        <div className="alert alert-success">
+          {actionSuccess}
+        </div>
+      )}
+    
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route index element={<Navigate to="/books" replace />} />
 
-        <Route path="books" element={dashboard} />
+          <Route path="books" element={dashboard} />
 
-        <Route path="rated" element={dashboard} />
+          <Route path="rated" element={dashboard} />
 
-        <Route path="books/:id" element={<BookPage />} />
+          <Route path="books/:id" element={<BookPage />} />
 
-        <Route path="/books/new" element={<BookFormPage onAddBook={addBook} onUpdateBook={updateBook} actionError={actionError}/>} />
+          <Route path="/books/new" element={<BookFormPage onAddBook={addBook} onUpdateBook={updateBook} actionError={actionError}/>} />
 
-        <Route path="/books/:id/edit" element={<BookFormPage onAddBook={addBook} onUpdateBook={updateBook} actionError={actionError}/>} />
+          <Route path="/books/:id/edit" element={<BookFormPage onAddBook={addBook} onUpdateBook={updateBook} actionError={actionError}/>} />
 
-        <Route
-          path="*"
-          element={<h1>Страница не найдена</h1>}
-        />
-      </Route>
-    </Routes>
+          <Route
+            path="*"
+            element={<h1>Страница не найдена</h1>}
+          />
+        </Route>
+      </Routes>
+    </>
   );
 }

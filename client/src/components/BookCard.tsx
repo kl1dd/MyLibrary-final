@@ -1,26 +1,40 @@
 import type { Book } from "../../../shared/types";
 import { Link } from "react-router";
+import { useState } from "react";
 
 type BookCardProps = {
   book: Book;
-  onDeleteBook: (id: string) => void;
+  onDeleteBook: (id: string) => Promise<void>;
   onEditBook: (book: Book) => void;
 };
 
 export function BookCard({ book, onDeleteBook, onEditBook }: BookCardProps) {
+  const [deleting, setDeleting] = useState(false);
+
   const statusLabels = {
     planned: "В планах",
     reading: "Читаю",
     finished: "Прочитано",
   };
 
-  function handleDelete() {
+  async function handleDelete() {
+    if (deleting) {
+      return;
+    }
+
     const confirmed = window.confirm(
       `Вы действительно хотите удалить книгу «${book.title}»?`
     );
 
-    if (confirmed) {
-      onDeleteBook(book.id);
+    if (!confirmed) {
+      return;
+    }
+
+    setDeleting(true);
+    try {
+      await onDeleteBook(book.id);
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -54,15 +68,17 @@ export function BookCard({ book, onDeleteBook, onEditBook }: BookCardProps) {
         <div className="d-flex flex-wrap gap-2 mt-3">
           <button
             type="button"
-            className="btn btn-outline-danger btn-sm mt-3"
+            className="btn btn-outline-danger btn-sm"
             onClick={handleDelete}
-          > Удалить книгу
+            disabled={deleting}
+          > {deleting ? "Удаление..." : "Удалить книгу"}
           </button>
 
           <button
             type="button"
             className="btn btn-outline-primary btn-sm mt-3 me-2"
             onClick={() => onEditBook(book)}
+            disabled={deleting}
           > Редактировать
           </button>
         </div>
