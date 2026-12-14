@@ -53,6 +53,10 @@ export function App() {
   const [allBooksLoading, setAllBooksLoading] = useState(true);
   const [allBooksError, setAllBooksError] = useState<string | null>(null);
 
+  useEffect(() => {
+    setActionError(null);
+  }, [location.pathname]);
+
   useEffect(() => {  
     const controller = new AbortController();
 
@@ -66,9 +70,9 @@ export function App() {
         if (!controller.signal.aborted) {
           setBookList(books);
         }
-      } catch {
+      } catch (error) {
         if (!controller.signal.aborted) {
-          setAllBooksError("Не удалось загрузить книги");
+          setAllBooksError(error instanceof Error ? error.message : "Не удалось загрузить книги");
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -96,9 +100,9 @@ export function App() {
       setBookList((prev) => [...prev, newBook]);
 
       navigate(`/books/${newBook.id}`);
-    } catch {
-      setActionError("Не удалось добавить книгу");
-      throw new Error("Failed to create book");
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "Не удалось добавить книгу");
+      throw error;
     }
   }
 
@@ -113,8 +117,8 @@ export function App() {
       );
 
       navigate("/books");
-    } catch {
-      setActionError("Не удалось удалить книгу");
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "Не удалось удалить книгу");
     }
   }
 
@@ -135,9 +139,9 @@ export function App() {
       );
 
       navigate(`/books/${id}`);
-    } catch {
-      setActionError("Не удалось обновить книгу");
-      throw new Error("Failed to update book");
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "Не удалось обновить книгу");
+      throw error;
     }
   }
 
@@ -155,9 +159,9 @@ export function App() {
         if (!controller.signal.aborted) {
           setVisibleBooks(books);
         }
-      } catch {
+      } catch (error) {
         if (!controller.signal.aborted) {
-          setError("Не удалось загрузить книги");
+          setError(error instanceof Error ? error.message : "Не удалось загрузить книги");
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -246,9 +250,9 @@ export function App() {
 
         <Route path="books/:id" element={<BookPage />} />
 
-        <Route path="/books/new" element={<BookFormPage onAddBook={addBook} onUpdateBook={updateBook}/>} />
+        <Route path="/books/new" element={<BookFormPage onAddBook={addBook} onUpdateBook={updateBook} actionError={actionError}/>} />
 
-        <Route path="/books/:id/edit" element={<BookFormPage onAddBook={addBook} onUpdateBook={updateBook}/>} />
+        <Route path="/books/:id/edit" element={<BookFormPage onAddBook={addBook} onUpdateBook={updateBook} actionError={actionError}/>} />
 
         <Route
           path="*"

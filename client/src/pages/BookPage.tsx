@@ -28,9 +28,9 @@ export function BookPage() {
         if (!controller.signal.aborted) {
           setBook(data);
         }
-      } catch {
+      } catch (error) {
         if (!controller.signal.aborted) {
-          setError("Не удалось загрузить книгу");
+          setError(error instanceof Error ? error.message : "Не удалось загрузить книгу");
         }
       } finally {
         if (!controller.signal.aborted) {

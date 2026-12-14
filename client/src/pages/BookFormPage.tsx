@@ -7,9 +7,10 @@ import { BookForm } from "../components/BookForm";
 type BookFormPageProps = {
   onAddBook: (data: CreateBookData) => Promise<void>;
   onUpdateBook: (id: string, data: UpdateBookData) => Promise<void>;
+  actionError: string | null;
 };
 
-export function BookFormPage({onAddBook, onUpdateBook}: BookFormPageProps) {
+export function BookFormPage({onAddBook, onUpdateBook, actionError}: BookFormPageProps) {
   const { id } = useParams();
   const isEditing = id !== undefined;
   const [book, setBook] = useState<Book | null>(null);
@@ -35,11 +36,11 @@ export function BookFormPage({onAddBook, onUpdateBook}: BookFormPageProps) {
                                                       setBook(data);
                                                     }
                                                   })
-                                  .catch(() =>  {
-                                                  if (!controller.signal.aborted) {
-                                                    setError("Не удалось загрузить книгу.");
-                                                  }
-                                                })
+                                  .catch((error) => {
+                                                      if (!controller.signal.aborted) {
+                                                        setError(error instanceof Error ? error.message : "Не удалось загрузить книгу");
+                                                      }
+                                                    })
                                   .finally(() =>  {
                                                     if (!controller.signal.aborted) {
                                                       setLoading(false);
@@ -72,6 +73,12 @@ export function BookFormPage({onAddBook, onUpdateBook}: BookFormPageProps) {
         className="btn btn-outline-secondary mb-3"
       > Отмена
       </Link>
+
+      {actionError && (
+        <div className="alert alert-danger">
+          {actionError}
+        </div>
+      )}
 
       <BookForm
         key={id ?? "new"}
