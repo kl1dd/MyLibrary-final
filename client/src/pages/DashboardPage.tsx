@@ -2,6 +2,7 @@ import type { Book, CreateBookData, UpdateBookData } from "../../../shared/types
 import { useState } from "react";
 import { BookForm } from "../components/BookForm";
 import { BookCard } from "../components/BookCard";
+import { useLocation, useSearchParams } from "react-router";
 
 type DashboardPageProps = {
   books: Book[];
@@ -38,6 +39,29 @@ export function DashboardPage({ books, allBooks, onAddBook, onDeleteBook, onUpda
     setIsFormOpen(false);
     setEditingBook(null);
   }
+
+
+  const location = useLocation();
+  const isRatedPage = location.pathname === "/rated";
+
+  const [params] = useSearchParams();
+  const search = params.get("search") ?? "";
+  const statusFilter = params.get("status") ?? "all";
+  const genreFilter = params.get("genre") ?? "all";
+
+
+  const hasRatedBooks = allBooks.some((book) => book.rating !== null);
+  let emptyMessage = "По вашему запросу ничего не найдено.";
+  if (allBooks.length === 0) {
+    emptyMessage = "В библиотеке пока нет книг.";
+  } else if (isRatedPage && !hasRatedBooks) {
+    emptyMessage = "У вас пока нет оценённых книг.";
+  } else if (search.trim() !== "") {
+    emptyMessage = "По вашему запросу ничего не найдено.";
+  } else if (statusFilter !== "all" || genreFilter !== "all") {
+    emptyMessage = "Нет книг, соответствующих выбранным фильтрам.";
+  }
+
 
   return (
     <section>
@@ -112,9 +136,7 @@ export function DashboardPage({ books, allBooks, onAddBook, onDeleteBook, onUpda
         </div>
       ) : books.length === 0 ? (
         <div className="alert alert-info mt-4">
-          {allBooks.length === 0
-            ? "В библиотеке пока нет книг."
-            : "По вашему запросу ничего не найдено."}
+           {emptyMessage}
         </div>
       ) : (
         <div className="row g-3 mt-3">
